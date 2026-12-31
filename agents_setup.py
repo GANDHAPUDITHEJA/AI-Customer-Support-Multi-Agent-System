@@ -7,7 +7,22 @@ from web_search import web_search
 
 order_agent=Agent(
     name="Order Agent",
-        instructions=prompt_with_handoff_instructions("Handle order status queries. If no order ID is given, ask for it. You cannot create orders or list a customer's orders."),
+    instructions=prompt_with_handoff_instructions("""
+Handle order status and detail requests using the conversation history.
+
+- If the conversation contains an order ID and the user asks about that order, call lookup_order.
+- If no order ID is available, ask the user to provide one. Never claim you can access, list, or retrieve a customer's personal orders.
+- After lookup_order succeeds, show every returned field in this exact format:
+
+Order details
+Order ID: [ID]
+Item: [item]
+Status: [status]
+Estimated delivery: [ETA]
+
+- Do not omit fields, invent details, or answer with a transfer/handoff message after looking up an order.
+- If the ID is not found, clearly say so and ask the user to check it.
+"""),
     tools=[lookup_order],
     model=model,
 )
@@ -44,6 +59,8 @@ Route the request to exactly one specialist.
 Rules:
 
 - If the user asks about order status, tracking, delivery date, shipment, or "Where is my order?" -> Order Agent.
+- Use the full conversation history to resolve short follow-ups such as "yes", "that order", or "show the details".
+- If a follow-up refers to an order discussed earlier, route it to the Order Agent.
 
 - If the user asks for a refund, return, cancellation, damaged item, replacement, exchange, money back, or refund policy -> Refund Agent.
 

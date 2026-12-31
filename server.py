@@ -28,10 +28,26 @@ def run_agent(message):
 
 @app.route('/api/chat', methods=['POST'])
 def chat():
-    data = request.get_json(force=True)
-    message = data.get('message', '')
-    if not message:
-        return jsonify({'error': 'no message provided'}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'request body must be a JSON object'}), 400
+
+    message = data.get('message')
+    if isinstance(message, str):
+        valid_message = bool(message.strip())
+    elif isinstance(message, list):
+        valid_message = bool(message) and all(
+            isinstance(item, dict)
+            and item.get('role') in ('user', 'assistant')
+            and isinstance(item.get('content'), str)
+            and bool(item['content'].strip())
+            for item in message
+        ) and any(item['role'] == 'user' for item in message)
+    else:
+        valid_message = False
+
+    if not valid_message:
+        return jsonify({'error': 'message must be a non-empty string or valid chat history'}), 400
 
     try:
         result = run_agent(message)

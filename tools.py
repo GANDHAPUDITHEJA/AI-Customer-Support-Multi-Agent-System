@@ -8,14 +8,25 @@ ORDERS_DB = {
 
 @function_tool
 def lookup_order(order_id:str)->str:
-    order=ORDERS_DB.get(order_id.upper())
+    if not isinstance(order_id, str) or not order_id.strip():
+        return "Please provide an order ID."
+    normalized_order_id = order_id.strip().upper()
+    order=ORDERS_DB.get(normalized_order_id)
     if not order:
         return "Order not found."
-    return f"Item: {order['item']}\nStatus: {order['status']}\nETA: {order['eta']}"
+    return (
+        f"Order ID: {normalized_order_id}\n"
+        f"Item: {order['item']}\n"
+        f"Status: {order['status']}\n"
+        f"Estimated delivery: {order['eta']}"
+    )
 
 @function_tool
 def process_refund(order_id:str, reason:str)->str:
-    order=ORDERS_DB.get(order_id.upper())
+    if not isinstance(order_id, str) or not order_id.strip():
+        return "Please provide an order ID."
+    normalized_order_id = order_id.strip().upper()
+    order=ORDERS_DB.get(normalized_order_id)
     if not order:
         return "Order not found."
-    return f"Refund initiated for {order_id}. Reason: {reason}"
+    return f"Refund initiated for {normalized_order_id}. Reason: {reason}"

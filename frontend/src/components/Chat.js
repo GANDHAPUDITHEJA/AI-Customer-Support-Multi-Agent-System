@@ -44,7 +44,15 @@ export default function Chat(){
     setInput('');
     setLoading(true);
     try{
-      const res = await axios.post(`${API_URL}/api/chat`, {message: userMsg.text});
+      const conversation = [...messages, userMsg]
+        .filter(message =>
+          message.role === 'user' ||
+          (message.role === 'bot' && !message.text.startsWith('Error:')))
+        .map(message => ({
+          role: message.role === 'user' ? 'user' : 'assistant',
+          content: message.text,
+        }));
+      const res = await axios.post(`${API_URL}/api/chat`, {message: conversation});
       const botText = res.data?.reply || res.data?.message || 'No reply';
       setMessages(prev=>[...prev, {role:'bot', text: botText}]);
     }catch(err){

@@ -42,6 +42,23 @@ export default function Dashboard(){
         </div>
       )}
 
+      <section className="chat-guide">
+        <h2 className="chat-guide-title">How to chat with the agent</h2>
+        <ol className="chat-guide-list">
+          <li>Choose <strong>Chat</strong> in the sidebar and ask your question in plain language.</li>
+          <li>
+            For an order lookup, include an order ID. Demo IDs are <code>ORD-001</code>, <code>ORD-002</code>,
+            and <code>ORD-003</code>. For example: “Show all details for ORD-001.”
+          </li>
+          <li>Ask follow-ups such as “Where is it now?” or “Show the order details”; the chat keeps context until you close the tab.</li>
+          <li>For refunds or general policy questions, describe what you need and include the order ID when you have one.</li>
+        </ol>
+        <p className="chat-guide-note">
+          This demo uses sample orders, not a personal account. Order details available here are the ID, item,
+          status, and estimated delivery date.
+        </p>
+      </section>
+
       <div className="status-raw">
         <div className="status-raw-head">Raw response</div>
         <pre>{JSON.stringify(status, null, 2)}</pre>
