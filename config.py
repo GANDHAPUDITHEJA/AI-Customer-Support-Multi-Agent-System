@@ -11,6 +11,6 @@ client = AsyncOpenAI(
 )
 
 model = OpenAIChatCompletionsModel(
-    model=os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-20b"),
+    model=os.getenv("OPENROUTER_MODEL", "z-ai/glm-5.3:free"),
     openai_client=client,
 )
