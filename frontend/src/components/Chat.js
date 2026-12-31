@@ -23,7 +23,8 @@ export default function Chat(){
       const botText = res.data?.reply || res.data?.message || 'No reply';
       setMessages(prev=>[...prev, {role:'bot', text: botText}]);
     }catch(err){
-      setMessages(prev=>[...prev, {role:'bot', text: 'Error: '+(err.message||'request failed')}]);
+      const errorMessage = err.response?.data?.error || err.message || 'request failed';
+      setMessages(prev=>[...prev, {role:'bot', text: 'Error: '+errorMessage}]);
     }finally{ setLoading(false); }
   }
 
