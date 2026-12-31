@@ -2,8 +2,7 @@ import os
 import asyncio
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-
-from agents import Runner
+from agents import Runner,InputGuardrailTripwireTriggered
 from agents_setup import triage_agent, order_agent, refund_agent, faq_agent
 
 app = Flask(__name__, static_folder=None)
@@ -26,6 +25,8 @@ def chat():
         last_agent_name = getattr(last_agent, 'name', None) if last_agent else None
 
         return jsonify({'reply': reply, 'last_agent': last_agent_name})
+    except InputGuardrailTripwireTriggered:
+        return jsonify({'reply': "Hi! I can help with order status, refunds and general support questions. What do you need?", 'last_agent': None})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

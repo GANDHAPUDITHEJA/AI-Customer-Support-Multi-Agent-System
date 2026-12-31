@@ -1,4 +1,4 @@
-from agents import Agent,WebSearchTool
+from agents import Agent,WebSearchTool,ModelSettings
 from agents.extensions.handoff_prompt import prompt_with_handoff_instructions
 from config import model
 from tools import lookup_order,process_refund
@@ -7,7 +7,7 @@ from web_search import web_search
 
 order_agent=Agent(
     name="Order Agent",
-    instructions=prompt_with_handoff_instructions("Handle order status queries."),
+        instructions=prompt_with_handoff_instructions("Handle order status queries. If no order ID is given, ask for it. You cannot create orders or list a customer's orders."),
     tools=[lookup_order],
     model=model,
 )
@@ -55,4 +55,5 @@ Always hand off to the appropriate specialist.
     handoffs=[order_agent, refund_agent, faq_agent],
     input_guardrails=[support_only],
     model=model,
+    model_settings=ModelSettings(tool_choice="required"),
 )
