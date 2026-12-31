@@ -28,6 +28,7 @@ def chat():
     except InputGuardrailTripwireTriggered:
         return jsonify({'reply': "Hi! I can help with order status, refunds and general support questions. What do you need?", 'last_agent': None})
     except Exception as e:
+        app.logger.exception("chat failed")
         return jsonify({'error': str(e)}), 500
 
 @app.route('/api/status', methods=['GET'])

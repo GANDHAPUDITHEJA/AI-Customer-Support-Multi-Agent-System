@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from agents import Agent, Runner, input_guardrail, GuardrailFunctionOutput
+from agents import Agent, Runner, input_guardrail, GuardrailFunctionOutput,ModelBehaviorError
 from config import model
 
 class SupportCheck(BaseModel):
@@ -26,9 +26,13 @@ Example:
 
 @input_guardrail
 async def support_only(ctx, agent, input):
-    result=await Runner.run(guardrail_checker,input)
-    final=result.final_output_as(SupportCheck)
+    try:
+        result = await Runner.run(guardrail_checker, input)
+    except ModelBehaviorError:
+        # Bad output from the checker: let the message through
+        return GuardrailFunctionOutput(output_info={"reason": "check failed"}, tripwire_triggered=False)
+    final = result.final_output_as(SupportCheck)
     return GuardrailFunctionOutput(
-        output_info={"reason":final.reasoning},
+        output_info={"reason": final.reasoning},
         tripwire_triggered=not final.is_support_question,
     )
