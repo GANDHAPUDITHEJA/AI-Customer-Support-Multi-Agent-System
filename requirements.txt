@@ -4,3 +4,5 @@ python-dotenv
 pydantic
 Flask
 flask-cors
+tavily-python
+gunicorn

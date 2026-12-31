@@ -1,7 +1,8 @@
 import React, {useState, useRef, useEffect} from 'react';
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const API_URL = process.env.REACT_APP_API_URL ||
+  (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:8000');
 
 export default function Chat(){
   const [messages, setMessages] = useState([]);
@@ -59,6 +60,7 @@ export default function Chat(){
         <input
           value={input}
           onChange={e=>setInput(e.target.value)}
+          onKeyDown={e=>{ if(e.key==='Enter' && !loading) send(); }}
           placeholder="Type a message"
         />
         <button className="send-btn" onClick={send} disabled={loading}>{loading? 'Sending…' : 'Send'}</button>
