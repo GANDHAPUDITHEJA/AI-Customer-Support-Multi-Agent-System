@@ -3,14 +3,39 @@ import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL ||
   (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:8000');
+const STORAGE_KEY = 'customer-support-chat';
+
+function loadMessages(){
+  try{
+    const saved = window.sessionStorage.getItem(STORAGE_KEY);
+    if(!saved) return [];
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed)
+      ? parsed.filter(message =>
+          message &&
+          (message.role === 'user' || message.role === 'bot') &&
+          typeof message.text === 'string')
+      : [];
+  }catch(error){
+    console.error('Unable to load chat history for this tab.', error);
+    return [];
+  }
+}
 
 export default function Chat(){
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(loadMessages);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const messagesRef = useRef();
 
   useEffect(()=>{ if(messagesRef.current) messagesRef.current.scrollTop = messagesRef.current.scrollHeight; }, [messages]);
+  useEffect(()=>{
+    try{
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    }catch(error){
+      console.error('Unable to save chat history for this tab.', error);
+    }
+  }, [messages]);
 
   async function send(){
     if(!input.trim()) return;

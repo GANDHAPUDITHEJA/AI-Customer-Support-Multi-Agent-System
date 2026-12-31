@@ -1,5 +1,6 @@
 import os
 import asyncio
+import threading
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from agents import Runner,InputGuardrailTripwireTriggered
@@ -9,6 +10,21 @@ app = Flask(__name__, static_folder=None)
 CORS(app)
 
 FRONTEND_BUILD_DIR = os.path.join(os.path.dirname(__file__), 'frontend', 'build')
+_agent_loop = None
+_agent_loop_lock = threading.Lock()
+
+
+def run_agent(message):
+    global _agent_loop
+
+    with _agent_loop_lock:
+        if _agent_loop is None or _agent_loop.is_closed():
+            _agent_loop = asyncio.new_event_loop()
+            threading.Thread(target=_agent_loop.run_forever, daemon=True).start()
+        loop = _agent_loop
+
+    future = asyncio.run_coroutine_threadsafe(Runner.run(triage_agent, message), loop)
+    return future.result()
 
 @app.route('/api/chat', methods=['POST'])
 def chat():
@@ -18,8 +34,7 @@ def chat():
         return jsonify({'error': 'no message provided'}), 400
 
     try:
-        # Run the agent synchronously by running the async Runner.run
-        result = asyncio.run(Runner.run(triage_agent, message))
+        result = run_agent(message)
         reply = getattr(result, 'final_output', None) or getattr(result, 'final_output_text', None) or str(result)
         last_agent = getattr(result, 'last_agent', None)
         last_agent_name = getattr(last_agent, 'name', None) if last_agent else None
